@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>五年丙班 85210 健康自我檢查系統</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body { background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); font-family: 'Helvetica Neue', '微軟正黑體', Arial, sans-serif; }
+    .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+    .input-field { width: 100%; padding: 0.75rem 1rem; border: 1px solid #d1d5db; border-radius: 0.5rem; outline: none; transition: all 0.2s; }
+    .input-field:focus { border-color: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2); }
+    .info-badge { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 9999px; font-weight: bold; color: white; margin-right: 0.5rem; }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+  <div class="glass-card w-full max-w-lg rounded-2xl p-6 md:p-8 relative overflow-hidden">
+    <!-- 裝飾用背景圓 -->
+    <div class="absolute -top-16 -right-16 w-32 h-32 bg-green-100 rounded-full opacity-50 pointer-events-none"></div>
+    <div class="absolute -bottom-16 -left-16 w-40 h-40 bg-blue-100 rounded-full opacity-50 pointer-events-none"></div>
+
+    <!-- GAS API URL 設定按鈕 -->
+    <button type="button" id="btnGasSettings" class="absolute top-5 left-5 text-gray-400 hover:text-blue-500 transition-colors z-20 hidden" title="系統連線設定 (GAS API)">
+      <i class="fa-solid fa-server text-2xl"></i>
+    </button>
+
+    <div class="text-center mb-8 relative z-10">
+      <h1 class="text-3xl font-bold text-gray-800 tracking-tight">五年丙班 85210 健康檢核表</h1>
+      <p class="text-gray-500 mt-2 text-sm">每日自我檢視，建立健康好習慣！</p>
+    </div>
+
+    <form id="healthForm" class="space-y-6 relative z-10">
+      <!-- 座號 -->
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-1">座號</label>
+        <select id="studentNumber" required class="input-field bg-white">
+          <option value="" disabled selected>請選擇您的座號...</option>
+        </select>
+      </div>
+
+      <!-- 檢核日期 -->
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-1">檢核日期</label>
+        <input type="date" id="checkDate" required class="input-field" max="">
+      </div>
+
+      <!-- 8: 睡眠 -->
+      <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-100">
+        <label class="flex items-center text-gray-800 font-medium mb-2">
+          <span class="info-badge bg-indigo-500">8</span> 每日睡滿 8 小時
+        </label>
+        <div class="flex items-center gap-2">
+          <input type="number" id="sleep" step="0.5" min="0" max="24" required class="input-field flex-1" placeholder="例如: 7">
+          <span class="text-gray-500 font-medium whitespace-nowrap">小時</span>
+        </div>
+      </div>
+
+      <!-- 5: 蔬果 -->
+      <div class="bg-green-50 p-4 rounded-xl border border-green-100">
+        <label class="flex items-center text-gray-800 font-medium mb-2">
+          <span class="info-badge bg-green-500">5</span> 天天 5 蔬果
+        </label>
+        <div class="flex items-center gap-2">
+          <input type="number" id="veg" step="1" min="0" max="50" required class="input-field flex-1" placeholder="例如: 4">
+          <span class="text-gray-500 font-medium whitespace-nowrap">份數</span>
+        </div>
+      </div>
+
+      <!-- 2: 螢幕 -->
+      <div class="bg-yellow-50 p-4 rounded-xl border border-yellow-100">
+        <label class="flex items-center text-gray-800 font-medium mb-2">
+          <span class="info-badge bg-yellow-500">2</span> 四電少於 2 小時 (手機/電腦/電視/電玩)
+        </label>
+        <div class="flex items-center gap-2">
+          <input type="number" id="screen" step="0.5" min="0" max="24" required class="input-field flex-1" placeholder="例如: 2">
+          <span class="text-gray-500 font-medium whitespace-nowrap">小時</span>
+        </div>
+      </div>
+
+      <!-- 1: 運動 -->
+      <div class="bg-orange-50 p-4 rounded-xl border border-orange-100">
+        <label class="flex items-center text-gray-800 font-medium mb-2">
+          <span class="info-badge bg-orange-500">1</span> 每日運動至少 1 小時
+        </label>
+        <div class="flex items-center gap-2">
+          <input type="number" id="exercise" step="0.5" min="0" max="24" required class="input-field flex-1" placeholder="例如: 1">
+          <span class="text-gray-500 font-medium whitespace-nowrap">小時</span>
+        </div>
+      </div>
+
+      <!-- 0: 喝水 -->
+      <div class="bg-blue-50 p-4 rounded-xl border border-blue-100">
+        <label class="flex items-center text-gray-800 font-medium mb-2">
+          <span class="info-badge bg-blue-500">0</span> 零含糖飲料，多喝白開水
+        </label>
+        <select id="water" required class="input-field bg-white">
+          <option value="" disabled selected>請選擇是否達成...</option>
+          <option value="是">是，我今天只喝白開水</option>
+          <option value="否">否，我今天有喝很多含糖飲料</option>
+        </select>
+      </div>
+
+      <!-- 按鈕區 -->
+      <div class="flex flex-col gap-3 pt-4">
+        <button type="submit" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-4 rounded-xl transition duration-200 shadow-lg shadow-green-500/30">
+          <i class="fa-solid fa-paper-plane mr-2"></i> 送出檢核紀錄
+        </button>
+        <button type="button" id="btnHistory" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-xl transition duration-200 shadow-lg shadow-blue-500/30">
+          <i class="fa-solid fa-user-clock mr-2"></i> 查詢個人紀錄
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <meta id="gas-url" content="<?= webappUrl ?>">
+  <script id="gas-data" type="application/json">
+    <?!= prefillData || '{}' ?>
+  </script>
+
+  <script>
+    // ==========================================
+    // [開發者設定區]
+    const CONFIG_GAS_URL = "https://script.google.com/macros/s/AKfycbwpFq9cEvzkp0fpBPqKMxbc_ElKYLOPvFHaSTT0pIhEgWdXuX8CdgB6blvZKp2YXGD11w/exec"; 
+    // ==========================================
+
+    let webappUrl = CONFIG_GAS_URL;
+    let prefillData = {};
+
+    try {
+      const metaUrl = document.getElementById('gas-url');
+      const isGasEnvironment = metaUrl && metaUrl.content && !metaUrl.content.startsWith('<?');
+      
+      if (!webappUrl && isGasEnvironment) {
+        webappUrl = metaUrl.content;
+      }
+      
+      const scriptData = document.getElementById('gas-data');
+      if (scriptData && scriptData.textContent && !scriptData.textContent.trim().startsWith('<?')) {
+        prefillData = JSON.parse(scriptData.textContent);
+      }
+
+      if (!CONFIG_GAS_URL && !isGasEnvironment) {
+        document.addEventListener('DOMContentLoaded', () => {
+          document.getElementById('btnGasSettings').classList.remove('hidden');
+        });
+      }
+    } catch (e) {
+      console.warn("GAS 變數解析略過");
+    }
+
+    if (!webappUrl) {
+      webappUrl = localStorage.getItem('gas_api_url') || "";
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // 產生 1 到 26 號的下拉選單
+      const studentSelect = document.getElementById('studentNumber');
+      for (let i = 1; i <= 26; i++) {
+        const option = document.createElement('option');
+        option.value = i;
+        option.textContent = `${i} 號`;
+        studentSelect.appendChild(option);
+      }
+
+      const today = new Date().toISOString().split('T')[0];
+      const dateInput = document.getElementById('checkDate');
+      dateInput.max = today;
+      
+      if (prefillData && prefillData.date) {
+        dateInput.value = prefillData.date;
+      } else {
+        dateInput.value = today;
+      }
+
+      // =========================================================
+      // 優化：讓所有數字輸入框在空值時，點擊上下箭頭預設從「例如：X」的數字開始
+      // =========================================================
+      const numberInputs = document.querySelectorAll('input[type="number"]');
+      numberInputs.forEach(input => {
+        // 利用 dataset 追蹤改變前的狀態是否為空
+        input.dataset.wasEmpty = (input.value === '') ? 'true' : 'false';
+        
+        // 1. 處理鍵盤上下鍵
+        input.addEventListener('keydown', function(e) {
+          if (this.value === '' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+            e.preventDefault(); // 阻止瀏覽器預設跳到 0 或 1
+            const match = this.placeholder.match(/\d+(\.\d+)?/); 
+            if (match) {
+                this.value = match[0];
+                this.dataset.wasEmpty = 'false';
+            }
+          }
+        });
+
+        // 2. 處理滑鼠點擊輸入框右側的上下按鈕 (spinner)
+        input.addEventListener('input', function(e) {
+          const wasEmpty = this.dataset.wasEmpty === 'true';
+          
+          if (wasEmpty && this.value !== '') {
+             // 精準判斷是否為「點擊微調按鈕」觸發的數值改變
+             // 現代瀏覽器支援 inputType: stepUp/stepDown
+             const isStep = e.inputType === 'stepUp' || e.inputType === 'stepDown';
+             // 某些舊版瀏覽器備案：滑鼠點擊時沒有打字 inputType
+             const isClickSpinner = (!e.inputType && e.data == null);
+
+             if (isStep || isClickSpinner) {
+                const match = this.placeholder.match(/\d+(\.\d+)?/);
+                if (match) {
+                  this.value = match[0]; // 強制將原本的 0 或 step 值蓋掉，改為預設基準值 (如 7)
+                }
+             }
+          }
+          // 狀態同步
+          this.dataset.wasEmpty = (this.value === '') ? 'true' : 'false';
+        });
+      });
+    });
+
+    document.getElementById('btnGasSettings').addEventListener('click', () => {
+      const currentUrl = localStorage.getItem('gas_api_url') || '';
+      Swal.fire({
+        title: '🔗 系統連線設定',
+        html: `
+          <div class="text-left text-sm text-gray-600 mb-4">
+            <p>目前處於外部網頁/本機執行模式。請輸入您的 <strong>GAS Web App 網址</strong> 以連接資料庫。</p>
+          </div>
+          <input type="text" id="swal-input-gasurl" class="swal2-input text-sm w-[90%] mx-auto" placeholder="https://script.google.com/macros/s/.../exec" value="${currentUrl}">
+        `,
+        showCancelButton: true,
+        confirmButtonText: '儲存設定',
+        cancelButtonText: '取消',
+        confirmButtonColor: '#3b82f6',
+        preConfirm: () => {
+          return document.getElementById('swal-input-gasurl').value.trim();
+        }
+      }).then((result) => {
+        if (result.isConfirmed) {
+          localStorage.setItem('gas_api_url', result.value);
+          webappUrl = result.value;
+          if (result.value) {
+            Swal.fire('已連線', '系統連線網址已更新！', 'success');
+          } else {
+            Swal.fire('已清除', '已清除連線網址，請重新設定。', 'info');
+          }
+        }
+      });
+    });
+
+    document.getElementById('healthForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const data = {
+        studentNumber: document.getElementById('studentNumber').value,
+        checkDate: document.getElementById('checkDate').value,
+        sleep: parseFloat(document.getElementById('sleep').value),
+        veg: parseFloat(document.getElementById('veg').value),
+        screen: parseFloat(document.getElementById('screen').value),
+        exercise: parseFloat(document.getElementById('exercise').value),
+        water: document.getElementById('water').value,
+        urlParams: window.location.search 
+      };
+
+      if (data.sleep < 0 || data.veg < 0 || data.screen < 0 || data.exercise < 0) {
+        Swal.fire('錯誤', '輸入數值不可為負數！', 'error');
+        return;
+      }
+
+      let passCount = 0;
+      if (data.sleep >= 8) passCount++;
+      if (data.veg >= 5) passCount++;
+      if (data.screen < 2) passCount++;
+      if (data.exercise >= 1) passCount++;
+      if (data.water === '是') passCount++;
+
+      let defaultMotivation = "";
+      let status = `${passCount}/5 達標`;
+      let alertIcon = 'success';
+
+      if (passCount === 5) {
+        defaultMotivation = "🎉 太不可思議了！85210 完美達標！您是健康管理的絕對楷模，請繼續保持這份熱情與毅力！";
+      } else if (passCount >= 3) {
+        defaultMotivation = "✨ 做得很棒哦！您已經達成了一半以上的目標。只差一點點就完美了，明天再接再厲！";
+      } else if (passCount >= 1) {
+        defaultMotivation = "💪 好的開始是成功的一半！健康是一步一腳印，別灰心，我們明天一起努力進步！";
+        alertIcon = 'info';
+      } else {
+        defaultMotivation = "🌟 今天可能比較忙碌吧？沒關係的！明天給自己一個嶄新的機會，從多喝一杯水開始加油！";
+        alertIcon = 'info';
+      }
+
+      let motivation = defaultMotivation;
+
+      Swal.fire({
+        title: '資料處理中...',
+        text: '正在為您的健康紀錄進行加密與存檔...',
+        allowOutsideClick: false,
+        didOpen: () => { Swal.showLoading(); }
+      });
+
+      data.status = status;
+      data.motivation = motivation;
+
+      if (!webappUrl) {
+        Swal.fire('尚未連線', '目前處於外部網頁執行模式。<br>請點擊左上角「伺服器圖示」設定您的 GAS 網址！', 'warning');
+        return;
+      }
+
+      try {
+        const response = await fetch(webappUrl, {
+          method: 'POST',
+          body: JSON.stringify(data),
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          redirect: 'follow'
+        });
+
+        const result = await response.json();
+
+        if (result.status === 'success') {
+          Swal.fire({
+            icon: alertIcon,
+            title: `目前狀態：${status}`,
+            text: motivation,
+            confirmButtonColor: '#22c55e',
+            confirmButtonText: '繼續保持！'
+          }).then(() => {
+            document.getElementById('sleep').value = '';
+            document.getElementById('veg').value = '';
+            document.getElementById('screen').value = '';
+            document.getElementById('exercise').value = '';
+            document.getElementById('water').value = '';
+            
+            // 清空後重置狀態標記，確保下次點擊按鈕仍有效
+            document.querySelectorAll('input[type="number"]').forEach(input => {
+               input.dataset.wasEmpty = 'true';
+            });
+          });
+        } else {
+          throw new Error(result.message);
+        }
+      } catch (error) {
+        Swal.fire('發生錯誤', error.message || '無法連線至伺服器，請稍後再試。', 'error');
+      }
+    });
+
+    document.getElementById('btnHistory').addEventListener('click', async () => {
+      if (!webappUrl) {
+        Swal.fire('尚未連線', '目前處於外部網頁執行模式。<br>請點擊左上角「伺服器圖示」設定您的 GAS 網址！', 'warning');
+        return;
+      }
+
+      const currentSelectedNumber = document.getElementById('studentNumber').value || '';
+      let optionsHtml = '<option value="" disabled selected>請選擇您的座號...</option>';
+      for (let i = 1; i <= 26; i++) {
+        optionsHtml += `<option value="${i}" ${currentSelectedNumber == i ? 'selected' : ''}>${i} 號</option>`;
+      }
+
+      const { value: searchNumber } = await Swal.fire({
+        title: '🔍 查詢個人紀錄',
+        html: `
+          <div class="mb-3 text-sm text-gray-600">請選擇您要查詢歷史紀錄的座號：</div>
+          <select id="search-student-number" class="swal2-select w-[80%] text-center">
+            ${optionsHtml}
+          </select>
+        `,
+        showCancelButton: true,
+        confirmButtonText: '開始查詢',
+        cancelButtonText: '取消',
+        confirmButtonColor: '#3b82f6',
+        preConfirm: () => {
+          const val = document.getElementById('search-student-number').value;
+          if (!val) {
+            Swal.showValidationMessage('您必須選擇座號才能查詢喔！');
+          }
+          return val;
+        }
+      });
+
+      if (!searchNumber) return;
+
+      Swal.fire({
+        title: '讀取中...',
+        text: `正在抓取 ${searchNumber} 號同學的健康紀錄...`,
+        allowOutsideClick: false,
+        didOpen: () => { Swal.showLoading(); }
+      });
+
+      try {
+        const response = await fetch(webappUrl, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'getRecords', studentNumber: searchNumber }),
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          redirect: 'follow'
+        });
+
+        const result = await response.json();
+
+        if (result.status === 'success') {
+          const records = result.data;
+          if (records.length === 0) {
+            Swal.fire('尚無紀錄', `${searchNumber} 號同學目前還沒有任何健康紀錄喔！趕快填寫第一筆吧！`, 'info');
+            return;
+          }
+
+          let tableHTML = `
+            <div class="overflow-x-auto text-left mt-4 rounded-lg border border-gray-200">
+              <table class="w-full text-sm text-gray-600 border-collapse">
+                <thead>
+                  <tr class="bg-gray-100 border-b border-gray-200">
+                    <th class="p-3 whitespace-nowrap font-semibold">日期</th>
+                    <th class="p-3 font-semibold">睡眠</th>
+                    <th class="p-3 font-semibold">蔬果</th>
+                    <th class="p-3 font-semibold">四電</th>
+                    <th class="p-3 font-semibold">運動</th>
+                    <th class="p-3 font-semibold">喝水</th>
+                    <th class="p-3 font-semibold">狀態</th>
+                  </tr>
+                </thead>
+                <tbody>
+          `;
+
+          records.forEach(row => {
+            tableHTML += `
+              <tr class="border-b border-gray-100 hover:bg-gray-50 transition-colors">
+                <td class="p-3 whitespace-nowrap text-gray-800">${row['檢核日期'] || '-'}</td>
+                <td class="p-3">${row['睡眠時數'] || '0'}h</td>
+                <td class="p-3">${row['蔬果份數'] || '0'}份</td>
+                <td class="p-3">${row['螢幕時數'] || '0'}h</td>
+                <td class="p-3">${row['運動時數'] || '0'}h</td>
+                <td class="p-3">${row['零糖多喝水'] || '-'}</td>
+                <td class="p-3"><span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium whitespace-nowrap">${row['達標狀態'] || '-'}</span></td>
+              </tr>
+            `;
+          });
+
+          tableHTML += `</tbody></table></div>`;
+
+          Swal.fire({
+            title: `<span class="text-xl font-bold text-indigo-700">座號 ${searchNumber} 號 的近期紀錄</span>`,
+            html: tableHTML,
+            width: '800px',
+            confirmButtonColor: '#3b82f6',
+            confirmButtonText: '關閉視窗'
+          });
+        } else {
+          throw new Error(result.message);
+        }
+      } catch (error) {
+        Swal.fire('發生錯誤', error.message || '無法連線至伺服器，請稍後再試。', 'error');
+      }
+    });
+  </script>
+</body>
+</html>
